@@ -236,6 +236,17 @@ public partial class MainWindow : Window
     {
         var model = string.IsNullOrWhiteSpace(_settings.Model) ? "未设置模型" : _settings.Model;
         StatusText.Text = state + "　·　" + model;
+        ApplyStatusTone(state);
+    }
+
+    /// <summary>需要用户处理的状态用暖色，普通状态用次要文字色。</summary>
+    private void ApplyStatusTone(string state)
+    {
+        bool warn = state.Contains("请") || state.Contains("缺") || state.Contains("未") || state.Contains("没")
+                    || state.Contains("失败") || state.Contains("异常") || state.Contains("先")
+                    || state.Contains("还") || state.Contains("暂停") || state.Contains("不在前台")
+                    || state.Contains("关闭");
+        StatusText.Foreground = (Brush)FindResource(warn ? "Warning" : "TextDim");
     }
 
     // ---------------- 窗口列表 ----------------
@@ -489,6 +500,7 @@ public partial class MainWindow : Window
         if (_overlay.Interactive)
         {
             StatusText.Text = "拖动模式：把字幕拖到想要的位置，再点「完成移动」";
+            ApplyStatusTone("拖动模式");
         }
         else
         {
@@ -747,7 +759,11 @@ public partial class MainWindow : Window
         _inactiveTicks = 0;
 
         _pipeline = new Pipeline(_gameHwnd, _myHwnd, _ocr, () => _settings, Dispatcher, _cache);
-        _pipeline.Status += s => StatusText.Text = s;
+        _pipeline.Status += s =>
+        {
+            StatusText.Text = s;
+            ApplyStatusTone(s);
+        };
         _pipeline.OcrUpdated += s => SourceText.Text = TextUtil.ForDisplay(s);
         _pipeline.TranslationUpdated += s =>
         {

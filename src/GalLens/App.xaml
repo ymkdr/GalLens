@@ -19,6 +19,7 @@
     <SolidColorBrush x:Key="TextFaint" Color="#6B768B"/>
     <SolidColorBrush x:Key="Danger" Color="#FF8597"/>
     <SolidColorBrush x:Key="Success" Color="#6AD0A3"/>
+    <SolidColorBrush x:Key="Warning" Color="#E8B96A"/>
 
     <LinearGradientBrush x:Key="AccentFill" StartPoint="0,0" EndPoint="1,1">
       <GradientStop Color="#3F5BC9" Offset="0"/>

@@ -158,9 +158,14 @@
             </Border>
           </StackPanel>
 
-          <StackPanel Grid.Column="2">
+          <Grid Grid.Column="2">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="Auto"/>
+              <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
             <!-- 翻译服务 -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12">
               <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                   <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
@@ -193,7 +198,7 @@
             </Border>
 
             <!-- 术语表 -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,12">
               <StackPanel>
                 <Grid>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -223,8 +228,12 @@
             </Border>
 
             <!-- 识别与译文 -->
-            <Border Style="{StaticResource Card}">
-              <StackPanel>
+            <Border Grid.Row="2" Style="{StaticResource Card}">
+              <Grid>
+                <Grid.RowDefinitions>
+                  <RowDefinition Height="Auto"/>
+                  <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
                 <Grid>
                   <StackPanel Orientation="Horizontal">
                     <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
@@ -232,8 +241,8 @@
                   </StackPanel>
                   <TextBlock x:Name="LatencyText" Style="{StaticResource Dim}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
                 </Grid>
-                <Grid Margin="0,8,0,0">
-                  <StackPanel>
+                <Grid Grid.Row="1" Margin="0,8,0,0" MinHeight="90">
+                  <StackPanel VerticalAlignment="Top">
                     <TextBlock x:Name="SourceText" TextWrapping="Wrap" Margin="0,0,0,8" MinHeight="28"
                                Foreground="#AEB9CE" FontSize="12"/>
                     <Border Height="1" Background="{StaticResource LineSoft}" Margin="0,0,0,10">
@@ -265,9 +274,9 @@
                     </TextBlock.Style>
                   </TextBlock>
                 </Grid>
-              </StackPanel>
+              </Grid>
             </Border>
-          </StackPanel>
+          </Grid>
         </Grid>
       </ScrollViewer>
 
