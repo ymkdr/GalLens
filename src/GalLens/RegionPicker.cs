@@ -12,7 +12,7 @@ public sealed class RegionPicker : Window
     private readonly Canvas _canvas;
     private readonly Image _image;
     private readonly System.Windows.Shapes.Rectangle _sel;
-    private readonly TextBlock _hint;
+    private readonly Border _hint;
     private readonly int _imgW, _imgH;
     private double _scale = 1, _ox, _oy;
     private Point _start;
@@ -43,19 +43,28 @@ public sealed class RegionPicker : Window
         _image = new Image { Source = bmp, Stretch = Stretch.Fill };
         _sel = new System.Windows.Shapes.Rectangle
         {
-            Stroke = new SolidColorBrush(Color.FromRgb(0, 190, 255)),
+            Stroke = new SolidColorBrush(Color.FromRgb(0x8F, 0xA8, 0xFF)),
             StrokeThickness = 2,
-            Fill = new SolidColorBrush(Color.FromArgb(40, 0, 170, 255)),
+            RadiusX = 4,
+            RadiusY = 4,
+            Fill = new SolidColorBrush(Color.FromArgb(30, 0x8F, 0xA8, 0xFF)),
             Visibility = Visibility.Collapsed
         };
-        _hint = new TextBlock
+        _hint = new Border
         {
-            Text = "拖动框选台词文字区域　·　Esc 取消",
-            Foreground = Brushes.White,
-            Background = new SolidColorBrush(Color.FromArgb(170, 0, 0, 0)),
-            Padding = new Thickness(12, 6, 12, 6),
-            FontSize = 15,
-            FontFamily = new FontFamily("Microsoft YaHei UI")
+            Background = new SolidColorBrush(Color.FromArgb(0xE6, 0x10, 0x14, 0x1E)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(0x44, 0xFF, 0xFF, 0xFF)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(9),
+            Padding = new Thickness(14, 8, 14, 8),
+            IsHitTestVisible = false,
+            Child = new TextBlock
+            {
+                Text = "拖动框选台词文字区域　·　Esc 取消",
+                Foreground = Brushes.White,
+                FontSize = 14,
+                FontFamily = new FontFamily("Microsoft YaHei UI")
+            }
         };
 
         _canvas = new Canvas { Background = Brushes.Black };

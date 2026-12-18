@@ -1,3 +1,4 @@
+using System.Text;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -67,58 +68,68 @@ public sealed class HelpWindow : Window
 · 识别乱：重新框选，框得紧一点，只框文字
 · 报 401：Key 错了；报 402/429：余额不足或请求过频
 ";
+
     public HelpWindow()
     {
         Title = "GalLens 帮助";
-        Width = 560;
-        Height = 620;
+        Width = 640;
+        Height = 720;
+        MinWidth = 520;
+        MinHeight = 480;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = (Brush)Application.Current.Resources["Bg"];
+        Background = HexBrush("#0E1116");
         FontFamily = new FontFamily("Microsoft YaHei UI");
         ResizeMode = ResizeMode.CanResizeWithGrip;
 
-        var text = new TextBlock
-        {
-            Text = Body,
-            TextWrapping = TextWrapping.Wrap,
-            Foreground = new SolidColorBrush(Color.FromRgb(0xE4, 0xE4, 0xEC)),
-            FontSize = 13.5,
-            LineHeight = 23,
-            Margin = new Thickness(20)
-        };
+        var sections = new StackPanel { Margin = new Thickness(24, 4, 24, 18) };
+        foreach (var (heading, text) in ParseSections(Body))
+            sections.Children.Add(BuildSection(heading, text));
 
         var scroll = new ScrollViewer
         {
             VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
-            Content = text
+            HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+            Content = sections
         };
 
-        var close = new Button
+        var header = new StackPanel { Margin = new Thickness(24, 20, 24, 14) };
+        header.Children.Add(new TextBlock
         {
-            Content = "知道了",
-            Width = 110,
-            Height = 34,
-            Margin = new Thickness(16, 0, 0, 0)
-        };
+            Text = "使用帮助",
+            FontSize = 22,
+            FontWeight = FontWeights.Bold,
+            Foreground = HexBrush("#E9EEF7")
+        });
+        header.Children.Add(new TextBlock
+        {
+            Text = "三步上手：选择窗口 → 框选台词 → 开始翻译",
+            FontSize = 12,
+            Foreground = HexBrush("#97A2B7"),
+            Margin = new Thickness(0, 4, 0, 0)
+        });
+
+        var close = new Button { Content = "知道了", Width = 104, Height = 34 };
         close.Click += (_, _) => Close();
 
         var authorLink = new TextBlock
         {
             Text = "作者 ymkdr　·　github.com/ymkdr/GalLens",
-            Foreground = new SolidColorBrush(Color.FromRgb(0x7C, 0x9C, 0xFF)),
+            Foreground = HexBrush("#8FA8FF"),
             FontSize = 12,
             VerticalAlignment = VerticalAlignment.Center,
-            Cursor = System.Windows.Input.Cursors.Hand
+            Cursor = Cursors.Hand
         };
         authorLink.MouseLeftButtonUp += (_, _) => MainWindow.OpenUrl("https://github.com/ymkdr/GalLens");
 
-        var footer = new DockPanel { Margin = new Thickness(20, 8, 20, 14) };
+        var footer = new DockPanel { Margin = new Thickness(24, 6, 24, 16) };
         DockPanel.SetDock(close, Dock.Right);
         footer.Children.Add(close);
         footer.Children.Add(authorLink);
 
         var dock = new DockPanel();
+        DockPanel.SetDock(header, Dock.Top);
         DockPanel.SetDock(footer, Dock.Bottom);
+        dock.Children.Add(header);
         dock.Children.Add(footer);
         dock.Children.Add(scroll);
         Content = dock;
@@ -131,4 +142,74 @@ public sealed class HelpWindow : Window
             Native.UseDarkTitleBar(hwnd);
         };
     }
+
+    private static Border BuildSection(string heading, string text)
+    {
+        var stack = new StackPanel();
+
+        var head = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 8) };
+        head.Children.Add(new Border
+        {
+            Width = 3,
+            Height = 14,
+            CornerRadius = new CornerRadius(1.5),
+            Background = HexBrush("#8FA8FF"),
+            Margin = new Thickness(0, 0, 8, 0),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        head.Children.Add(new TextBlock
+        {
+            Text = heading,
+            FontSize = 14,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = HexBrush("#E9EEF7"),
+            VerticalAlignment = VerticalAlignment.Center
+        });
+        stack.Children.Add(head);
+
+        stack.Children.Add(new TextBlock
+        {
+            Text = text,
+            TextWrapping = TextWrapping.Wrap,
+            Foreground = HexBrush("#C6D0E0"),
+            FontSize = 13,
+            LineHeight = 22,
+            LineStackingStrategy = LineStackingStrategy.BlockLineHeight
+        });
+
+        return new Border
+        {
+            Background = HexBrush("#151A22"),
+            BorderBrush = HexBrush("#28303F"),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(12),
+            Padding = new Thickness(16, 13, 16, 14),
+            Margin = new Thickness(0, 0, 0, 10),
+            Child = stack
+        };
+    }
+
+    private static IEnumerable<(string Title, string Text)> ParseSections(string body)
+    {
+        string? title = null;
+        var sb = new StringBuilder();
+        foreach (var raw in body.Replace("\r\n", "\n").Split('\n'))
+        {
+            var line = raw.TrimEnd();
+            if (line.StartsWith("【") && line.EndsWith("】"))
+            {
+                if (title != null) yield return (title, sb.ToString().Trim());
+                title = line.Trim('【', '】');
+                sb.Clear();
+            }
+            else if (title != null)
+            {
+                sb.AppendLine(raw);
+            }
+        }
+        if (title != null) yield return (title, sb.ToString().Trim());
+    }
+
+    private static SolidColorBrush HexBrush(string hex) =>
+        (SolidColorBrush)new BrushConverter().ConvertFromString(hex)!;
 }

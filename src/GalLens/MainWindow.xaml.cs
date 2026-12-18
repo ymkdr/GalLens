@@ -420,8 +420,21 @@ public partial class MainWindow : Window
         foreach (var b in buttons)
         {
             bool on = string.Equals(b.Tag as string, _settings.Style.TextColor, StringComparison.OrdinalIgnoreCase);
-            b.BorderBrush = on ? new SolidColorBrush(Color.FromRgb(0x7C, 0x9C, 0xFF)) : Brushes.Transparent;
-            b.BorderThickness = new Thickness(on ? 2 : 0);
+            b.BorderBrush = on
+                ? new SolidColorBrush(Color.FromRgb(0x8F, 0xA8, 0xFF))
+                : new SolidColorBrush(Color.FromArgb(0x30, 0xFF, 0xFF, 0xFF));
+            b.BorderThickness = new Thickness(on ? 2 : 1);
+            b.Content = on
+                ? new TextBlock
+                {
+                    Text = "✓",
+                    FontSize = 13,
+                    FontWeight = FontWeights.Bold,
+                    Foreground = new SolidColorBrush(Color.FromRgb(0x15, 0x20, 0x34)),
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                }
+                : null;
         }
     }
 
@@ -586,7 +599,7 @@ public partial class MainWindow : Window
         GlossaryEditButton.Content = _glossaryEditing ? "完成" : "编辑";
 
         GlossaryBox.Visibility = _glossaryEditing ? Visibility.Visible : Visibility.Collapsed;
-        GlossaryList.Visibility = _glossaryExpanded && !_glossaryEditing
+        GlossaryList.Visibility = _glossaryExpanded && !_glossaryEditing && entries.Count > 0
             ? Visibility.Visible : Visibility.Collapsed;
         GlossaryEmptyHint.Visibility = _glossaryExpanded && !_glossaryEditing && entries.Count == 0
             ? Visibility.Visible : Visibility.Collapsed;

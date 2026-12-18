@@ -1,205 +1,299 @@
 <Window x:Class="GalLens.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="GalLens" Height="640" Width="900" MinHeight="560" MinWidth="820"
-        Background="{StaticResource Bg}" WindowStartupLocation="CenterScreen"
+        Title="GalLens · 屏幕实时汉化" Height="730" Width="940" MinHeight="600" MinWidth="860"
+        Background="{StaticResource WindowBg}" WindowStartupLocation="CenterScreen"
         FontFamily="Microsoft YaHei UI" UseLayoutRounding="True"
         TextOptions.TextFormattingMode="Display">
-  <DockPanel x:Name="Root" Margin="16,12,16,14" LastChildFill="True">
+  <Window.Resources>
+    <Style x:Key="SectionTitle" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="14"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Foreground" Value="{StaticResource TextMain}"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+    </Style>
+    <Style x:Key="AuthorLink" TargetType="TextBlock">
+      <Setter Property="FontSize" Value="12"/>
+      <Setter Property="Foreground" Value="{StaticResource TextFaint}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="VerticalAlignment" Value="Center"/>
+      <Style.Triggers>
+        <Trigger Property="IsMouseOver" Value="True">
+          <Setter Property="Foreground" Value="{StaticResource Accent}"/>
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+  </Window.Resources>
 
-    <Grid DockPanel.Dock="Top" Margin="2,0,0,12">
-      <StackPanel Orientation="Horizontal">
-        <TextBlock Text="GalLens" FontSize="21" FontWeight="Bold"/>
-        <TextBlock Text="屏幕实时汉化" Style="{StaticResource Dim}" VerticalAlignment="Bottom" Margin="8,0,0,3"/>
-        <TextBlock x:Name="VersionText" Style="{StaticResource Dim}" VerticalAlignment="Bottom"
-                   Margin="10,0,0,3" Opacity="0.7"/>
-      </StackPanel>
-      <Button Content="帮助" Width="64" Height="30" HorizontalAlignment="Right" Click="Help_Click"/>
-    </Grid>
+  <Grid x:Name="Root">
+    <Ellipse Width="560" Height="340" HorizontalAlignment="Right" VerticalAlignment="Top"
+             Margin="0,-160,-140,0" IsHitTestVisible="False" Opacity="0.14">
+      <Ellipse.Fill>
+        <RadialGradientBrush>
+          <GradientStop Color="#6E8CFF" Offset="0"/>
+          <GradientStop Color="#006E8CFF" Offset="1"/>
+        </RadialGradientBrush>
+      </Ellipse.Fill>
+    </Ellipse>
 
-    <Grid DockPanel.Dock="Bottom" Margin="0,12,0,0">
-      <Grid.ColumnDefinitions>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="Auto"/>
-        <ColumnDefinition Width="*"/>
-        <ColumnDefinition Width="Auto"/>
-      </Grid.ColumnDefinitions>
-      <Button x:Name="StartButton" Grid.Column="0" Content="开始翻译" Style="{StaticResource Primary}"
-              Width="118" Height="38" Click="StartStop_Click"/>
-      <Button x:Name="RetranslateButton" Grid.Column="1" Content="重译" Width="78" Height="38"
-              Margin="8,0,0,0" Click="Retranslate_Click" IsEnabled="False"/>
-      <Button x:Name="VisionButton" Grid.Column="2" Content="图像翻译" Width="88" Height="38"
-              Margin="8,0,0,0" Click="Vision_Click" IsEnabled="False"/>
-      <TextBlock x:Name="StatusText" Grid.Column="3" VerticalAlignment="Center" Margin="14,0,10,0"
-                 Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis"/>
-      <TextBlock x:Name="AuthorLink" Grid.Column="4" Text="by ymkdr" VerticalAlignment="Center"
-                 FontSize="12" Foreground="#7C9CFF" Cursor="Hand" Opacity="0.85"
-                 MouseLeftButtonUp="Author_Click" ToolTip="打开 GitHub 主页"/>
-    </Grid>
+    <Grid Margin="22,16,22,16">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto"/>
+        <RowDefinition Height="*"/>
+        <RowDefinition Height="Auto"/>
+      </Grid.RowDefinitions>
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-      <Grid>
-        <Grid.ColumnDefinitions>
-          <ColumnDefinition Width="370"/>
-          <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <StackPanel Grid.Column="0" Margin="0,0,12,0">
-
-          <Border Background="{StaticResource Panel}" CornerRadius="10" Padding="14" Margin="0,0,0,12">
-            <StackPanel>
-              <TextBlock Text="游戏窗口" FontWeight="SemiBold" Margin="0,0,0,8"/>
-              <ComboBox x:Name="WindowCombo" SelectionChanged="WindowCombo_SelectionChanged">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate>
-                    <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-              <Grid Margin="0,8,0,0">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="*"/>
-                  <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Button Grid.Column="0" Content="刷新列表" Click="Refresh_Click" Margin="0,0,4,0"/>
-                <Button Grid.Column="1" Content="框选台词区域" Click="PickRegion_Click" Margin="4,0,0,0"/>
-              </Grid>
-              <TextBlock x:Name="WindowText" Style="{StaticResource Dim}" Margin="0,8,0,0" TextTrimming="CharacterEllipsis"/>
-              <TextBlock x:Name="RegionText" Style="{StaticResource Dim}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
-            </StackPanel>
+      <!-- 顶部标题 -->
+      <Grid Grid.Row="0">
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+          <Border Width="36" Height="36" CornerRadius="11" Background="{StaticResource AccentFill}">
+            <TextBlock Text="G" FontSize="19" FontWeight="Bold" Foreground="#FFFFFF"
+                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
           </Border>
-
-          <Border Background="{StaticResource Panel}" CornerRadius="10" Padding="14">
-            <StackPanel>
-              <TextBlock Text="字幕外观" FontWeight="SemiBold" Margin="0,0,0,10"/>
-
-              <ComboBox x:Name="FontCombo" SelectionChanged="FontCombo_Changed">
-                <ComboBox.ItemTemplate>
-                  <DataTemplate>
-                    <TextBlock Text="{Binding}" FontFamily="{Binding}" FontSize="15"
-                               TextTrimming="CharacterEllipsis"/>
-                  </DataTemplate>
-                </ComboBox.ItemTemplate>
-              </ComboBox>
-
-              <Grid Margin="0,10,0,0">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition/>
-                  <ColumnDefinition Width="46"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="字号" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" x:Name="FontSizeText" Text="28" HorizontalAlignment="Right"
-                           Style="{StaticResource Dim}" VerticalAlignment="Center"/>
-              </Grid>
-              <Slider x:Name="FontSlider" Minimum="14" Maximum="64" Value="28" IsMoveToPointEnabled="True"
-                      ValueChanged="FontSlider_Changed"/>
-
-              <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                <Button x:Name="Sw0" Tag="#FFFFFF" Width="28" Height="24" Margin="0,0,8,0" Background="#FFFFFF" Click="Color_Click"/>
-                <Button x:Name="Sw1" Tag="#FFEFC0" Width="28" Height="24" Margin="0,0,8,0" Background="#FFEFC0" Click="Color_Click"/>
-                <Button x:Name="Sw2" Tag="#CFE3FF" Width="28" Height="24" Margin="0,0,8,0" Background="#CFE3FF" Click="Color_Click"/>
-                <Button x:Name="Sw3" Tag="#D8F7D8" Width="28" Height="24" Margin="0,0,8,0" Background="#D8F7D8" Click="Color_Click"/>
-                <Button x:Name="Sw4" Tag="#FFD9E6" Width="28" Height="24" Background="#FFD9E6" Click="Color_Click"/>
-                <CheckBox x:Name="OutlineCheck" Content="描边" Foreground="#C9C9D6" FontSize="12"
-                          VerticalAlignment="Center" Margin="10,0,0,0"
-                          Checked="Outline_Changed" Unchecked="Outline_Changed"/>
-              </StackPanel>
-
-              <Grid Margin="0,12,0,0">
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition/>
-                  <ColumnDefinition Width="46"/>
-                </Grid.ColumnDefinitions>
-                <TextBlock Text="背景不透明度" VerticalAlignment="Center"/>
-                <TextBlock Grid.Column="1" x:Name="OpacityText" Text="0.66" HorizontalAlignment="Right"
-                           Style="{StaticResource Dim}" VerticalAlignment="Center"/>
-              </Grid>
-              <Slider x:Name="OpacitySlider" Minimum="0" Maximum="1" Value="0.66" IsMoveToPointEnabled="True"
-                      ValueChanged="OpacitySlider_Changed"/>
-
-              <Button x:Name="MoveButton" Content="移动字幕位置" Margin="0,12,0,0" Click="MoveOverlay_Click"/>
+          <StackPanel Margin="12,0,0,0" VerticalAlignment="Center">
+            <StackPanel Orientation="Horizontal">
+              <TextBlock Text="GalLens" FontSize="20" FontWeight="Bold"/>
+              <Border Style="{StaticResource Pill}" Margin="8,0,0,0" VerticalAlignment="Center">
+                <TextBlock x:Name="VersionText" Text="v0.1.3" FontSize="11" Foreground="{StaticResource TextDim}"/>
+              </Border>
             </StackPanel>
-          </Border>
+            <TextBlock Text="屏幕实时汉化 · 选中游戏窗口，读出译文" Style="{StaticResource Dim}" Margin="0,1,0,0"/>
+          </StackPanel>
         </StackPanel>
-
-        <StackPanel Grid.Column="1">
-          <Border Background="{StaticResource Panel}" CornerRadius="10" Padding="14" Margin="0,0,0,12">
-            <StackPanel>
-              <TextBlock Text="翻译服务" FontWeight="SemiBold" Margin="0,0,0,10"/>
-              <Grid>
-                <Grid.ColumnDefinitions>
-                  <ColumnDefinition Width="46"/>
-                  <ColumnDefinition Width="*"/>
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                  <RowDefinition Height="Auto"/>
-                </Grid.RowDefinitions>
-                <TextBlock Text="地址" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Row="1" Text="Key" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,8,0,0"/>
-                <TextBlock Grid.Row="2" Text="模型" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,8,0,0"/>
-                <TextBox x:Name="BaseUrlBox" Grid.Column="1" TextChanged="Config_Changed"/>
-                <PasswordBox x:Name="ApiKeyBox" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" PasswordChanged="ApiKey_Changed"/>
-                <Grid Grid.Row="2" Grid.Column="1" Margin="0,8,0,0">
-                  <TextBox x:Name="ModelBox" TextChanged="Config_Changed" Padding="6,5,30,5"/>
-                  <Button x:Name="ModelPresetButton" Content="▾" Width="30" HorizontalAlignment="Right"
-                          Background="Transparent" Padding="0" Click="ModelPreset_Click"/>
-                </Grid>
-              </Grid>
-              <CheckBox x:Name="VisionCheck" Content="OCR 不可靠时改用图像识别"
-                        Foreground="#C9C9D6" FontSize="12" Margin="0,10,0,0"
-                        Checked="Vision_Changed" Unchecked="Vision_Changed"/>
-            </StackPanel>
-          </Border>
-
-          <Border Background="{StaticResource Panel}" CornerRadius="10" Padding="14" Margin="0,0,0,12">
-            <StackPanel>
-              <Grid>
-                <StackPanel Orientation="Horizontal">
-                  <TextBlock Text="术语表" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                  <TextBlock x:Name="GlossarySummary" Text="0 条" Style="{StaticResource Dim}"
-                             VerticalAlignment="Center" Margin="8,0,0,0"/>
-                </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                  <CheckBox x:Name="AutoGlossaryCheck" Content="自动积累" Foreground="#9A9AA8" FontSize="11"
-                            VerticalAlignment="Center" Margin="0,0,10,0"
-                            Checked="AutoGlossary_Changed" Unchecked="AutoGlossary_Changed"/>
-                  <Button x:Name="GlossaryToggleButton" Content="展开" Padding="10,3" FontSize="11"
-                          Click="GlossaryToggle_Click"/>
-                  <Button x:Name="GlossaryEditButton" Content="编辑" Padding="10,3" FontSize="11"
-                          Margin="6,0,0,0" Visibility="Collapsed" Click="GlossaryEdit_Click"/>
-                  <Button Content="清空" Padding="10,3" FontSize="11" Margin="6,0,0,0"
-                          Click="ClearGlossary_Click"/>
-                </StackPanel>
-              </Grid>
-
-              <ListBox x:Name="GlossaryList" Height="104" Margin="0,8,0,0" Visibility="Collapsed"
-                       Background="#22222A" Foreground="#DDDDE6" BorderBrush="#33333D" FontSize="12"/>
-
-              <TextBox x:Name="GlossaryBox" Height="88" Margin="0,8,0,0" Visibility="Collapsed"
-                       AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
-                       TextChanged="Config_Changed"/>
-              <TextBlock x:Name="GlossaryEmptyHint" Text="（空）" Style="{StaticResource Dim}"
-                         Margin="0,6,0,0" Visibility="Collapsed"/>
-            </StackPanel>
-          </Border>
-
-          <Border Background="{StaticResource Panel}" CornerRadius="10" Padding="14">
-            <StackPanel>
-              <Grid>
-                <TextBlock Text="识别与译文" FontWeight="SemiBold"/>
-                <TextBlock x:Name="LatencyText" Style="{StaticResource Dim}" HorizontalAlignment="Right"/>
-              </Grid>
-              <TextBlock x:Name="SourceText" TextWrapping="Wrap" Margin="0,8,0,8" MinHeight="28"
-                         Foreground="#B9B9C6" FontSize="12"/>
-              <TextBlock x:Name="TargetText" TextWrapping="Wrap" MinHeight="42"
-                         FontSize="15" Foreground="#9FB6FF"/>
-            </StackPanel>
-          </Border>
-        </StackPanel>
+        <Button Content="帮助" Width="68" Height="32" HorizontalAlignment="Right" VerticalAlignment="Center"
+                Click="Help_Click" ToolTip="查看使用说明"/>
       </Grid>
-    </ScrollViewer>
-  </DockPanel>
+
+      <ScrollViewer Grid.Row="1" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="380"/>
+            <ColumnDefinition Width="14"/>
+            <ColumnDefinition Width="*"/>
+          </Grid.ColumnDefinitions>
+
+          <StackPanel Grid.Column="0">
+            <!-- 游戏窗口 -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                  <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
+                  <TextBlock Text="游戏窗口" Style="{StaticResource SectionTitle}"/>
+                </StackPanel>
+                <ComboBox x:Name="WindowCombo" SelectionChanged="WindowCombo_SelectionChanged">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+                <Grid Margin="0,10,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Button Grid.Column="0" Content="刷新列表" Click="Refresh_Click" Margin="0,0,5,0" Height="34"/>
+                  <Button Grid.Column="1" Content="框选台词区域" Click="PickRegion_Click" Margin="5,0,0,0" Height="34"/>
+                </Grid>
+                <Border Background="#12161D" CornerRadius="8" Padding="10,8" Margin="0,10,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="WindowText" Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis"/>
+                    <TextBlock x:Name="RegionText" Style="{StaticResource Dim}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis"/>
+                  </StackPanel>
+                </Border>
+              </StackPanel>
+            </Border>
+
+            <!-- 字幕外观 -->
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                  <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
+                  <TextBlock Text="字幕外观" Style="{StaticResource SectionTitle}"/>
+                </StackPanel>
+
+                <ComboBox x:Name="FontCombo" SelectionChanged="FontCombo_Changed">
+                  <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                      <TextBlock Text="{Binding}" FontFamily="{Binding}" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                    </DataTemplate>
+                  </ComboBox.ItemTemplate>
+                </ComboBox>
+
+                <Grid Margin="0,14,0,0">
+                  <TextBlock Text="字号" VerticalAlignment="Center"/>
+                  <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="FontSizeText" Text="28" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                  </Border>
+                </Grid>
+                <Slider x:Name="FontSlider" Minimum="14" Maximum="64" Value="28" IsMoveToPointEnabled="True"
+                        ValueChanged="FontSlider_Changed" Margin="0,2,0,0"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
+                  <Button x:Name="Sw0" Tag="#FFFFFF" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#FFFFFF"
+                          BorderThickness="0" Click="Color_Click" ToolTip="白色"/>
+                  <Button x:Name="Sw1" Tag="#FFEFC0" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#FFEFC0"
+                          BorderThickness="0" Click="Color_Click" ToolTip="暖米色"/>
+                  <Button x:Name="Sw2" Tag="#CFE3FF" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#CFE3FF"
+                          BorderThickness="0" Click="Color_Click" ToolTip="冰蓝"/>
+                  <Button x:Name="Sw3" Tag="#D8F7D8" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#D8F7D8"
+                          BorderThickness="0" Click="Color_Click" ToolTip="浅绿"/>
+                  <Button x:Name="Sw4" Tag="#FFD9E6" Width="28" Height="26" Padding="0" Background="#FFD9E6"
+                          BorderThickness="0" Click="Color_Click" ToolTip="樱粉"/>
+                  <CheckBox x:Name="OutlineCheck" Content="描边" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"
+                            Checked="Outline_Changed" Unchecked="Outline_Changed"/>
+                </StackPanel>
+
+                <Grid Margin="0,14,0,0">
+                  <TextBlock Text="背景不透明度" VerticalAlignment="Center"/>
+                  <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="OpacityText" Text="0.66" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                  </Border>
+                </Grid>
+                <Slider x:Name="OpacitySlider" Minimum="0" Maximum="1" Value="0.66" IsMoveToPointEnabled="True"
+                        ValueChanged="OpacitySlider_Changed" Margin="0,2,0,0"/>
+
+                <Button x:Name="MoveButton" Content="移动字幕位置" Height="34" Margin="0,14,0,0" Click="MoveOverlay_Click"/>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+
+          <StackPanel Grid.Column="2">
+            <!-- 翻译服务 -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                  <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
+                  <TextBlock Text="翻译服务" Style="{StaticResource SectionTitle}"/>
+                </StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="46"/>
+                    <ColumnDefinition Width="*"/>
+                  </Grid.ColumnDefinitions>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                  </Grid.RowDefinitions>
+                  <TextBlock Text="地址" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
+                  <TextBlock Grid.Row="1" Text="Key" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                  <TextBlock Grid.Row="2" Text="模型" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                  <TextBox x:Name="BaseUrlBox" Grid.Column="1" TextChanged="Config_Changed" Height="36" VerticalContentAlignment="Center" Padding="10,0"/>
+                  <PasswordBox x:Name="ApiKeyBox" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Height="36" VerticalContentAlignment="Center" Padding="10,0" PasswordChanged="ApiKey_Changed"/>
+                  <Grid Grid.Row="2" Grid.Column="1" Margin="0,8,0,0">
+                    <TextBox x:Name="ModelBox" TextChanged="Config_Changed" Height="36" VerticalContentAlignment="Center" Padding="10,0,34,0"/>
+                    <Button x:Name="ModelPresetButton" Content="▾" Width="32" Height="28" HorizontalAlignment="Right"
+                            Background="Transparent" BorderThickness="0" Padding="0" Click="ModelPreset_Click" ToolTip="常用模型"/>
+                  </Grid>
+                </Grid>
+                <CheckBox x:Name="VisionCheck" Content="OCR 不可靠时改用图像识别" FontSize="12" Margin="0,12,0,0"
+                          Checked="Vision_Changed" Unchecked="Vision_Changed"/>
+              </StackPanel>
+            </Border>
+
+            <!-- 术语表 -->
+            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+              <StackPanel>
+                <Grid>
+                  <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
+                    <TextBlock Text="术语表" Style="{StaticResource SectionTitle}"/>
+                    <Border Style="{StaticResource Pill}" Margin="8,0,0,0" VerticalAlignment="Center">
+                      <TextBlock x:Name="GlossarySummary" Text="0 条" FontSize="11" Foreground="{StaticResource TextDim}"/>
+                    </Border>
+                  </StackPanel>
+                  <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <CheckBox x:Name="AutoGlossaryCheck" Content="自动积累" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"
+                              Checked="AutoGlossary_Changed" Unchecked="AutoGlossary_Changed"/>
+                    <Button x:Name="GlossaryToggleButton" Content="展开" Padding="10,3" FontSize="11" Height="28" Click="GlossaryToggle_Click"/>
+                    <Button x:Name="GlossaryEditButton" Content="编辑" Padding="10,3" FontSize="11" Height="28" Margin="6,0,0,0" Visibility="Collapsed" Click="GlossaryEdit_Click"/>
+                    <Button Content="清空" Padding="10,3" FontSize="11" Height="28" Margin="6,0,0,0" Click="ClearGlossary_Click"/>
+                  </StackPanel>
+                </Grid>
+
+                <ListBox x:Name="GlossaryList" Height="104" Margin="0,8,0,0" Visibility="Collapsed"
+                         Foreground="#DDDDE6"/>
+                <TextBox x:Name="GlossaryBox" Height="88" Margin="0,8,0,0" Visibility="Collapsed"
+                         AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                         TextChanged="Config_Changed"/>
+                <TextBlock x:Name="GlossaryEmptyHint" Text="还没有术语。点「编辑」手动添加，或开启「自动积累」。" Style="{StaticResource Dim}"
+                           Margin="0,10,0,2" Visibility="Collapsed"/>
+              </StackPanel>
+            </Border>
+
+            <!-- 识别与译文 -->
+            <Border Style="{StaticResource Card}">
+              <StackPanel>
+                <Grid>
+                  <StackPanel Orientation="Horizontal">
+                    <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
+                    <TextBlock Text="识别与译文" Style="{StaticResource SectionTitle}"/>
+                  </StackPanel>
+                  <TextBlock x:Name="LatencyText" Style="{StaticResource Dim}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                </Grid>
+                <Grid Margin="0,8,0,0">
+                  <StackPanel>
+                    <TextBlock x:Name="SourceText" TextWrapping="Wrap" Margin="0,0,0,8" MinHeight="28"
+                               Foreground="#AEB9CE" FontSize="12"/>
+                    <Border Height="1" Background="{StaticResource LineSoft}" Margin="0,0,0,10">
+                      <Border.Style>
+                        <Style TargetType="Border">
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding Text, ElementName=SourceText}" Value="">
+                              <Setter Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                          </Style.Triggers>
+                        </Style>
+                      </Border.Style>
+                    </Border>
+                    <TextBlock x:Name="TargetText" TextWrapping="Wrap" MinHeight="42" FontSize="16" Foreground="#A9BCFF"/>
+                  </StackPanel>
+                  <TextBlock x:Name="ResultEmptyHint" Text="识别和译文会显示在这里"
+                             Foreground="{StaticResource TextFaint}" FontSize="12"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock.Style>
+                      <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Setter Property="Foreground" Value="{StaticResource TextFaint}"/>
+                        <Style.Triggers>
+                          <DataTrigger Binding="{Binding Text, ElementName=SourceText}" Value="">
+                            <Setter Property="Visibility" Value="Visible"/>
+                          </DataTrigger>
+                        </Style.Triggers>
+                      </Style>
+                    </TextBlock.Style>
+                  </TextBlock>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </StackPanel>
+        </Grid>
+      </ScrollViewer>
+
+      <!-- 底部操作条 -->
+      <Border Grid.Row="2" Background="#131821" BorderBrush="{StaticResource Line}" BorderThickness="1"
+              CornerRadius="12" Padding="10,9" Margin="0,12,0,0">
+        <Grid>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+          <Button x:Name="StartButton" Grid.Column="0" Content="开始翻译" Style="{StaticResource Primary}"
+                  Width="126" Height="40" Click="StartStop_Click"/>
+          <Button x:Name="RetranslateButton" Grid.Column="1" Content="重译" Width="82" Height="40"
+                  Margin="8,0,0,0" Click="Retranslate_Click" IsEnabled="False"/>
+          <Button x:Name="VisionButton" Grid.Column="2" Content="图像翻译" Width="94" Height="40"
+                  Margin="8,0,0,0" Click="Vision_Click" IsEnabled="False"/>
+          <TextBlock x:Name="StatusText" Grid.Column="3" VerticalAlignment="Center" Margin="16,0,10,0"
+                     Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis"/>
+          <TextBlock x:Name="AuthorLink" Grid.Column="4" Text="by ymkdr" Style="{StaticResource AuthorLink}"
+                     MouseLeftButtonUp="Author_Click" ToolTip="打开 GitHub 主页"/>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
 </Window>

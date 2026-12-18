@@ -85,6 +85,7 @@ public sealed class OverlayWindow : Window
             {
                 Content = text,
                 FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
                 Padding = new Thickness(8, 2, 8, 2),
                 Margin = new Thickness(0, 0, 6, 0),
                 Background = new SolidColorBrush(Color.FromArgb(140, 20, 20, 28)),
@@ -122,7 +123,9 @@ public sealed class OverlayWindow : Window
 
         _border = new Border
         {
-            Background = new SolidColorBrush(Color.FromArgb(168, 8, 8, 12)),
+            Background = new SolidColorBrush(Color.FromArgb(168, 10, 13, 20)),
+            BorderBrush = new SolidColorBrush(Color.FromArgb(36, 255, 255, 255)),
+            BorderThickness = new Thickness(1),
             CornerRadius = new CornerRadius(8),
             Padding = new Thickness(16, 8, 16, 8),
             VerticalAlignment = VerticalAlignment.Center,
@@ -208,7 +211,7 @@ public sealed class OverlayWindow : Window
         if (value)
         {
             ex &= ~(Native.WS_EX_TRANSPARENT | Native.WS_EX_NOACTIVATE);
-            _border.BorderBrush = new SolidColorBrush(Color.FromRgb(0x7C, 0x9C, 0xFF));
+            _border.BorderBrush = new SolidColorBrush(Color.FromRgb(0x8F, 0xA8, 0xFF));
             _border.BorderThickness = new Thickness(2);
             _actions.Visibility = Visibility.Visible;
             Cursor = Cursors.SizeAll;
@@ -217,8 +220,8 @@ public sealed class OverlayWindow : Window
         else
         {
             ex |= Native.WS_EX_TRANSPARENT | Native.WS_EX_NOACTIVATE;
-            _border.BorderBrush = null;
-            _border.BorderThickness = new Thickness(0);
+            _border.BorderBrush = new SolidColorBrush(Color.FromArgb(36, 255, 255, 255));
+            _border.BorderThickness = new Thickness(1);
             _actions.Visibility = Visibility.Collapsed;
             Cursor = Cursors.Arrow;
             DragFinished?.Invoke(this, EventArgs.Empty);
@@ -253,7 +256,7 @@ public sealed class OverlayWindow : Window
         }
 
         byte alpha = (byte)Math.Clamp(s.BackgroundOpacity * 255, 0, 255);
-        _border.Background = new SolidColorBrush(Color.FromArgb(alpha, 8, 8, 12));
+        _border.Background = new SolidColorBrush(Color.FromArgb(alpha, 10, 13, 20));
         _border.CornerRadius = new CornerRadius(s.CornerRadius);
     }
 
