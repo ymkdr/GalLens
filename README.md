@@ -8,6 +8,17 @@ Windows 上的 Galgame 屏幕实时汉化工具：截取游戏画面 → 本地 
 
 ![效果](docs/demo.png)
 
+## 下载
+
+在 [Releases](https://github.com/ymkdr/GalLens/releases/latest) 页面下载最新版：
+
+| 压缩包 | 说明 |
+|---|---|
+| `GalLens-<版本>-win-x64.zip` | 体积小，需要先安装 .NET 10 桌面运行时 |
+| `GalLens-<版本>-win-x64-standalone.zip` | 已自带运行时，解压双击即用 |
+
+两个包功能相同，只是打包方式不同。
+
 ## 特性
 
 - **纯外部程序**：只截图和叠窗口，不碰游戏本体，不会被反作弊或杀软误伤
@@ -15,6 +26,9 @@ Windows 上的 Galgame 屏幕实时汉化工具：截取游戏画面 → 本地 
 - **流式翻译**：首字 0.4 秒左右，边译边显示
 - **图像兜底**：OCR 认不准时自动改让模型看图；也支持手动触发（竖排、艺术字、本身就是图片的场合）
 - **按游戏记忆**：每个游戏的台词区域和术语表分别保存
+- **术语表**：随请求发送，按游戏保存；支持自动积累与手动编辑
+- **字幕历史**：`Alt+H` 查看本次运行中最近的原句与译文
+- **深色界面**：统一的控件样式与卡片层级，完整支持键盘焦点与悬停反馈
 - **字幕可调**：字体、字号、颜色、描边、背景不透明度，可自由拖动
 - **托盘常驻**：点 X 收进托盘，翻译不中断
 - 单文件 exe，约 25 MB
@@ -99,7 +113,7 @@ build.cmd
 
 ```
 GalLens/
-├── src/GalLens/          # 应用本体（WPF，17 个文件约 2400 行）
+├── src/GalLens/          # 应用本体（WPF，19 个 .cs/.xaml 文件约 3600 行）
 │   ├── ScreenCapture.cs  # 窗口截图（PrintWindow + BitBlt 兜底）
 │   ├── OcrService.cs     # Windows OCR 封装
 │   ├── TextUtil.cs       # OCR 结果清洗与质量判定
@@ -108,7 +122,7 @@ GalLens/
 │   ├── OverlayWindow.cs  # 透明字幕层
 │   ├── TrayIcon.cs       # 系统托盘
 │   └── ...
-├── tests/                # 四个自测工程
+├── tests/                # 五个测试工程（E2E / Probe / TransTest / Shot / LiveTest）
 ├── docs/                 # 截图
 ├── build.ps1 / build.cmd # 发布脚本
 └── 使用说明.md
