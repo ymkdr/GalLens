@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -23,6 +24,7 @@ public partial class MainWindow : Window
 
     private readonly AppSettings _settings = AppStorage.LoadSettings();
     private readonly Dictionary<string, string> _cache = AppStorage.LoadCache();
+    private WallpaperController? _wallpaper;
 
     private OcrService? _ocr;
     private Pipeline? _pipeline;
@@ -147,6 +149,18 @@ public partial class MainWindow : Window
         OpacityText.Text = _settings.Style.BackgroundOpacity.ToString("0.00");
         UpdateSwatchSelection();
 
+        _wallpaper = new WallpaperController(WallpaperImage, WallpaperShade);
+        _wallpaper.SetBlur(_settings.WallpaperBlur);
+        _wallpaper.SetDim(_settings.WallpaperDim);
+        WallpaperBlurSlider.Value = Math.Clamp(_settings.WallpaperBlur, 0, 48);
+        WallpaperDimSlider.Value = Math.Clamp(_settings.WallpaperDim * 100, 0, 100);
+        WallpaperBlurText.Text = ((int)Math.Round(_settings.WallpaperBlur)).ToString();
+        WallpaperDimText.Text = ((int)Math.Round(_settings.WallpaperDim * 100)) + "%";
+        _wallpaper.Load(_settings.WallpaperPath);
+        UpdateWallpaperUi();
+        IsVisibleChanged += (_, _) => UpdateWallpaperVisibility();
+        StateChanged += (_, _) => UpdateWallpaperVisibility();
+
         _loading = false;
 
         _ocr = OcrService.TryCreate("ja", "ja-JP");
@@ -175,6 +189,7 @@ public partial class MainWindow : Window
         }
 
         StopRun();
+        _wallpaper?.Dispose();
         UnregisterHotKey(_myHwnd, HotkeyToggle);
         UnregisterHotKey(_myHwnd, HotkeyRegion);
         UnregisterHotKey(_myHwnd, HotkeyMove);
@@ -447,6 +462,79 @@ public partial class MainWindow : Window
                 }
                 : null;
         }
+    }
+
+    // ---------------- 窗口背景 ----------------
+
+    private void WallpaperPick_Click(object sender, RoutedEventArgs e)
+    {
+        var dlg = new Microsoft.Win32.OpenFileDialog
+        {
+            Title = "选择窗口背景壁纸",
+            Filter = "图片或 GIF 动图|*.jpg;*.jpeg;*.png;*.bmp;*.gif|所有文件|*.*",
+            CheckFileExists = true
+        };
+        if (dlg.ShowDialog(this) == true)
+        {
+            _settings.WallpaperPath = dlg.FileName;
+            _wallpaper?.Load(_settings.WallpaperPath);
+            UpdateWallpaperUi();
+            ScheduleSave();
+        }
+    }
+
+    private void WallpaperClear_Click(object sender, RoutedEventArgs e)
+    {
+        _settings.WallpaperPath = "";
+        _wallpaper?.Load("");
+        UpdateWallpaperUi();
+        ScheduleSave();
+    }
+
+    private void WallpaperBlur_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (WallpaperBlurText == null) return;
+        int v = (int)Math.Round(e.NewValue);
+        WallpaperBlurText.Text = v.ToString();
+        if (_loading) return;
+        _settings.WallpaperBlur = v;
+        _wallpaper?.SetBlur(v);
+        ScheduleSave();
+    }
+
+    private void WallpaperDim_Changed(object sender, RoutedPropertyChangedEventArgs<double> e)
+    {
+        if (WallpaperDimText == null) return;
+        int v = (int)Math.Round(e.NewValue);
+        WallpaperDimText.Text = v + "%";
+        if (_loading) return;
+        _settings.WallpaperDim = v / 100.0;
+        _wallpaper?.SetDim(v / 100.0);
+        ScheduleSave();
+    }
+
+    private void UpdateWallpaperVisibility()
+    {
+        _wallpaper?.SetVisible(IsVisible && WindowState != WindowState.Minimized);
+    }
+
+    private void UpdateWallpaperUi()
+    {
+        bool hasPath = !string.IsNullOrWhiteSpace(_settings.WallpaperPath);
+        if (_wallpaper?.HasImage == true)
+        {
+            var name = Path.GetFileName(_settings.WallpaperPath);
+            WallpaperSummary.Text = name + (_wallpaper.IsAnimated ? " · GIF 动图" : " · 静态图片");
+        }
+        else if (!hasPath)
+        {
+            WallpaperSummary.Text = "未设置壁纸，使用默认深色背景";
+        }
+        else
+        {
+            WallpaperSummary.Text = _wallpaper?.Error ?? "壁纸不可用";
+        }
+        WallpaperClearButton.IsEnabled = hasPath;
     }
 
     private void AutoGlossary_Changed(object sender, RoutedEventArgs e)

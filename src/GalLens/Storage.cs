@@ -51,6 +51,11 @@ public sealed class AppSettings
 
     public SubtitleStyle Style { get; set; } = new();
 
+    // 窗口背景壁纸（文件路径为空 = 使用默认深色渐变）
+    public string WallpaperPath { get; set; } = "";
+    public double WallpaperBlur { get; set; } = 18;
+    public double WallpaperDim { get; set; } = 0.35;
+
     /// <summary>每个游戏一份术语表，键是进程名。</summary>
     public Dictionary<string, string> Glossaries { get; set; } = new();
 

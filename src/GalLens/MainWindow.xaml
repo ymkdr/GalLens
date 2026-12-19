@@ -26,6 +26,12 @@
   </Window.Resources>
 
   <Grid x:Name="Root">
+    <!-- 窗口背景壁纸层：未设置时透明，仍露出 WindowBg 渐变 -->
+    <Grid x:Name="WallpaperBackdrop" ClipToBounds="True" IsHitTestVisible="False">
+      <Image x:Name="WallpaperImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+      <Border x:Name="WallpaperShade" Background="#0B0E14" Opacity="0"/>
+    </Grid>
+
     <Ellipse Width="560" Height="340" HorizontalAlignment="Right" VerticalAlignment="Top"
              Margin="0,-160,-140,0" IsHitTestVisible="False" Opacity="0.14">
       <Ellipse.Fill>
@@ -154,6 +160,47 @@
                         ValueChanged="OpacitySlider_Changed" Margin="0,2,0,0"/>
 
                 <Button x:Name="MoveButton" Content="移动字幕位置" Height="34" Margin="0,14,0,0" Click="MoveOverlay_Click"/>
+              </StackPanel>
+            </Border>
+
+            <!-- 窗口背景 -->
+            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                  <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
+                  <TextBlock Text="窗口背景" Style="{StaticResource SectionTitle}"/>
+                </StackPanel>
+
+                <TextBlock x:Name="WallpaperSummary" Text="未设置壁纸，使用默认深色背景" Style="{StaticResource Dim}"
+                           TextTrimming="CharacterEllipsis"/>
+                <Grid Margin="0,8,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Button x:Name="WallpaperPickButton" Grid.Column="0" Content="选择壁纸…" Height="34" Click="WallpaperPick_Click"/>
+                  <Button x:Name="WallpaperClearButton" Grid.Column="1" Content="移除" Width="72" Height="34" Margin="8,0,0,0"
+                          Click="WallpaperClear_Click" IsEnabled="False"/>
+                </Grid>
+                <TextBlock Text="支持 JPG / PNG / BMP / GIF 动图" Style="{StaticResource Dim}" FontSize="11" Margin="0,8,0,0"/>
+
+                <Grid Margin="0,12,0,0">
+                  <TextBlock Text="虚化" VerticalAlignment="Center"/>
+                  <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="WallpaperBlurText" Text="18" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                  </Border>
+                </Grid>
+                <Slider x:Name="WallpaperBlurSlider" Minimum="0" Maximum="48" Value="18" IsMoveToPointEnabled="True"
+                        ValueChanged="WallpaperBlur_Changed" Margin="0,2,0,0"/>
+
+                <Grid Margin="0,12,0,0">
+                  <TextBlock Text="暗化" VerticalAlignment="Center"/>
+                  <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <TextBlock x:Name="WallpaperDimText" Text="35%" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                  </Border>
+                </Grid>
+                <Slider x:Name="WallpaperDimSlider" Minimum="0" Maximum="100" Value="35" IsMoveToPointEnabled="True"
+                        ValueChanged="WallpaperDim_Changed" Margin="0,2,0,0"/>
               </StackPanel>
             </Border>
           </StackPanel>
