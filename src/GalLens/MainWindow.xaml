@@ -105,13 +105,14 @@
                 <TextBlock x:Name="VersionText" Text="v0.1.3" FontSize="11" Foreground="{StaticResource TextDim}"/>
               </Border>
             </StackPanel>
-            <TextBlock Text="屏幕实时汉化 · 选中游戏窗口，读出译文" Style="{StaticResource Dim}" Margin="0,1,0,0"/>
+            <TextBlock Text="屏幕实时汉化 · 选中游戏窗口，读出译文" Style="{StaticResource Dim}" Margin="0,1,0,0" Visibility="{Binding IsChecked, ElementName=DeskTab, Converter={StaticResource PageVisibility}}"/>
+            <TextBlock Text="配置翻译接口，管理游戏术语" Style="{StaticResource Dim}" Margin="0,1,0,0" Visibility="{Binding IsChecked, ElementName=ServiceTab, Converter={StaticResource PageVisibility}}"/>
           </StackPanel>
         </StackPanel>
         <Border HorizontalAlignment="Center" VerticalAlignment="Center" Background="{StaticResource InputBg}"
                 BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="11" Padding="4">
-          <UniformGrid Columns="2">
-            <RadioButton x:Name="DeskTab" Content="工作台 · 外观" IsChecked="True" Style="{StaticResource AppearanceTab}" MinWidth="120"/>
+          <UniformGrid Columns="2" KeyboardNavigation.DirectionalNavigation="Cycle">
+            <RadioButton x:Name="DeskTab" Content="翻译工作台" IsChecked="True" Style="{StaticResource AppearanceTab}" MinWidth="120"/>
             <RadioButton x:Name="ServiceTab" Content="服务与术语" Style="{StaticResource AppearanceTab}"/>
           </UniformGrid>
         </Border>
@@ -119,7 +120,8 @@
                 Click="Help_Click" ToolTip="查看使用说明"/>
       </Grid>
 
-      <ScrollViewer Grid.Row="1" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ScrollViewer Grid.Row="1" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                    Focusable="False" Visibility="{Binding IsChecked, ElementName=DeskTab, Converter={StaticResource PageVisibility}}">
         <Grid VerticalAlignment="Center">
           <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
@@ -218,9 +220,7 @@
             </Grid>
           </Border>
 
-          <!-- 两页用 Hidden 保留相同的布局高度 -->
-          <Border Style="{StaticResource WorkbenchCard}" Padding="16,12,16,16" Grid.Row="1" Grid.Column="0" Margin="0,12,0,0"
-                  Visibility="{Binding IsChecked, ElementName=DeskTab, Converter={StaticResource PageVisibility}}">
+          <Border Style="{StaticResource WorkbenchCard}" Padding="16,12,16,16" Grid.Row="1" Grid.Column="0" Margin="0,12,0,0">
             <StackPanel>
               <Border Background="{StaticResource InputBg}" CornerRadius="10" Padding="3" Margin="0,0,0,8">
                 <UniformGrid Columns="2">
@@ -340,8 +340,7 @@
             </StackPanel>
           </Border>
 
-          <Border Style="{StaticResource WorkbenchCard}" Grid.Row="1" Grid.Column="2" Margin="0,12,0,0"
-                  Visibility="{Binding IsChecked, ElementName=DeskTab, Converter={StaticResource PageVisibility}}">
+          <Border Style="{StaticResource WorkbenchCard}" Grid.Row="1" Grid.Column="2" Margin="0,12,0,0">
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="常用快捷键" Style="{StaticResource SectionTitle}" Margin="0,0,0,10"/>
               <Grid Height="36">
@@ -384,9 +383,21 @@
             </StackPanel>
           </Border>
 
+        </Grid>
+      </ScrollViewer>
+
+      <!-- 各页独立滚动；大屏沿用工作台的内容起点，展开术语不移动服务表单。 -->
+      <ScrollViewer Grid.Row="1" Margin="0,12,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                    MaxHeight="530" Focusable="False" Visibility="{Binding IsChecked, ElementName=ServiceTab, Converter={StaticResource PageVisibility}}">
+        <Grid VerticalAlignment="Top">
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="54*" MaxWidth="650"/>
+            <ColumnDefinition Width="14"/>
+            <ColumnDefinition Width="46*"/>
+          </Grid.ColumnDefinitions>
+
           <!-- 翻译服务 -->
-          <Border Style="{StaticResource WorkbenchCard}" Grid.Row="1" Grid.Column="0" Margin="0,12,0,0"
-                  Visibility="{Binding IsChecked, ElementName=ServiceTab, Converter={StaticResource PageVisibility}}">
+          <Border Style="{StaticResource WorkbenchCard}" VerticalAlignment="Top">
             <StackPanel>
               <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                 <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
@@ -404,7 +415,7 @@
                   <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <TextBlock Text="地址" Style="{StaticResource Dim}" VerticalAlignment="Center"/>
-                <TextBlock Grid.Row="1" Text="Key" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,8,0,0"/>
+                <TextBlock Grid.Row="1" Text="密钥" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,8,0,0"/>
                 <TextBlock Grid.Row="2" Text="模型" Style="{StaticResource Dim}" VerticalAlignment="Center" Margin="0,8,0,0"/>
                 <TextBox x:Name="BaseUrlBox" Grid.Column="1" TextChanged="Config_Changed" Height="36" VerticalContentAlignment="Center" Padding="10,0"/>
                 <PasswordBox x:Name="ApiKeyBox" Grid.Row="1" Grid.Column="1" Margin="0,8,0,0" Height="36" VerticalContentAlignment="Center" Padding="10,0" PasswordChanged="ApiKey_Changed"/>
@@ -421,10 +432,11 @@
           </Border>
 
           <!-- 术语表 -->
-          <Border Style="{StaticResource WorkbenchCard}" Grid.Row="1" Grid.Column="2" Margin="0,12,0,0"
-                  Visibility="{Binding IsChecked, ElementName=ServiceTab, Converter={StaticResource PageVisibility}}">
+          <Border Style="{StaticResource WorkbenchCard}" Grid.Column="2" VerticalAlignment="Top">
             <StackPanel>
-              <StackPanel>
+              <DockPanel>
+                  <CheckBox x:Name="AutoGlossaryCheck" DockPanel.Dock="Right" Content="自动积累" FontSize="12" VerticalAlignment="Center"
+                            Checked="AutoGlossary_Changed" Unchecked="AutoGlossary_Changed"/>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                   <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
                   <TextBlock Text="术语表" Style="{StaticResource SectionTitle}"/>
@@ -432,19 +444,26 @@
                     <TextBlock x:Name="GlossarySummary" Text="0 条" FontSize="11" Foreground="{StaticResource TextDim}"/>
                   </Border>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                  <CheckBox x:Name="AutoGlossaryCheck" Content="自动积累" FontSize="11" VerticalAlignment="Center" Margin="0,0,10,0"
-                            Checked="AutoGlossary_Changed" Unchecked="AutoGlossary_Changed"/>
-                  <Button x:Name="GlossaryToggleButton" Content="展开" Padding="10,3" FontSize="11" Height="28" Click="GlossaryToggle_Click"/>
-                  <Button x:Name="GlossaryEditButton" Content="编辑" Padding="10,3" FontSize="11" Height="28" Margin="6,0,0,0" Visibility="Collapsed" Click="GlossaryEdit_Click"/>
-                  <Button Content="清空" Padding="10,3" FontSize="11" Height="28" Margin="6,0,0,0" Click="ClearGlossary_Click"/>
-                </StackPanel>
+              </DockPanel>
+              <TextBlock Text="术语按游戏保存，翻译时随原文一起发送。" TextWrapping="Wrap" Style="{StaticResource Dim}" Margin="0,10,0,0"/>
+              <TextBlock Text="{Binding Text, ElementName=WindowText}" Style="{StaticResource Dim}" TextTrimming="CharacterEllipsis"
+                         ToolTip="在翻译工作台切换游戏窗口" Margin="0,6,0,0"/>
+              <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                <Button x:Name="GlossaryToggleButton" Content="展开" Padding="10,3" FontSize="12" Height="28" Click="GlossaryToggle_Click"/>
+                <Button x:Name="GlossaryEditButton" Content="编辑" Padding="10,3" FontSize="12" Height="28" Margin="6,0,0,0" Visibility="Collapsed" Click="GlossaryEdit_Click"/>
+                <Button Content="清空" Padding="10,3" FontSize="12" Height="28" Margin="6,0,0,0" Click="ClearGlossary_Click"/>
               </StackPanel>
-              <TextBlock Text="术语按游戏保存，翻译时随原文一起发送。" TextWrapping="Wrap" Style="{StaticResource Dim}" Margin="0,12,0,0"/>
 
-              <ListBox x:Name="GlossaryList" Height="152" Margin="0,8,0,0" Visibility="Collapsed"
-                       Foreground="#DDDDE6"/>
-              <TextBox x:Name="GlossaryBox" Height="152" Margin="0,8,0,0" Visibility="Collapsed"
+              <ListBox x:Name="GlossaryList" MaxHeight="220" Margin="0,8,0,0" Visibility="Collapsed">
+                <ListBox.ItemTemplate>
+                  <DataTemplate>
+                    <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                  </DataTemplate>
+                </ListBox.ItemTemplate>
+              </ListBox>
+              <TextBlock Text="每行一条，格式：原文=译文" Style="{StaticResource Dim}" Margin="0,10,0,0"
+                         Visibility="{Binding Visibility, ElementName=GlossaryBox}"/>
+              <TextBox x:Name="GlossaryBox" MinHeight="82" MaxHeight="200" Margin="0,8,0,0" Visibility="Collapsed"
                        AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
                        TextChanged="Config_Changed"/>
               <TextBlock x:Name="GlossaryEmptyHint" TextWrapping="Wrap" Text="还没有术语。点「编辑」手动添加，或开启「自动积累」。" Style="{StaticResource Dim}"
