@@ -23,13 +23,54 @@
         </Trigger>
       </Style.Triggers>
     </Style>
+    <Style x:Key="AppearanceTab" TargetType="RadioButton">
+      <Setter Property="FocusVisualStyle" Value="{StaticResource FocusRing}"/>
+      <Setter Property="Cursor" Value="Hand"/>
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="RadioButton">
+            <Border x:Name="Tab" Background="Transparent" CornerRadius="7" Padding="12,5">
+              <TextBlock x:Name="Label" Text="{TemplateBinding Content}" Foreground="{StaticResource TextDim}"
+                         HorizontalAlignment="Center" FontWeight="SemiBold"/>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Tab" Property="Background" Value="{StaticResource PanelHover}"/>
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="Tab" Property="Background" Value="{StaticResource AccentSoft}"/>
+                <Setter TargetName="Label" Property="Foreground" Value="{StaticResource Accent}"/>
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="WorkbenchCard" TargetType="Border" BasedOn="{StaticResource Card}">
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Visibility, ElementName=WallpaperBackdrop}" Value="Visible">
+          <Setter Property="Background" Value="#DF10151F"/>
+          <Setter Property="BorderBrush" Value="#30B8CDFF"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
   </Window.Resources>
 
   <Grid x:Name="Root">
     <!-- 窗口背景壁纸层：未设置时透明，仍露出 WindowBg 渐变 -->
-    <Grid x:Name="WallpaperBackdrop" ClipToBounds="True" IsHitTestVisible="False">
+    <Grid x:Name="WallpaperBackdrop" Visibility="Collapsed" ClipToBounds="True" IsHitTestVisible="False">
       <Image x:Name="WallpaperImage" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
       <Border x:Name="WallpaperShade" Background="#0B0E14" Opacity="0"/>
+      <Border Background="#38090E18"/>
+      <Border Height="88" VerticalAlignment="Top">
+        <Border.Background>
+          <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Color="#E9090E18" Offset="0"/>
+            <GradientStop Color="#DC090E18" Offset="0.64"/>
+            <GradientStop Color="#00090E18" Offset="1"/>
+          </LinearGradientBrush>
+        </Border.Background>
+      </Border>
     </Grid>
 
     <Ellipse Width="560" Height="340" HorizontalAlignment="Right" VerticalAlignment="Top"
@@ -80,7 +121,7 @@
 
           <StackPanel Grid.Column="0">
             <!-- 游戏窗口 -->
-            <Border Style="{StaticResource Card}" Margin="0,0,0,12">
+            <Border Style="{StaticResource WorkbenchCard}" Margin="0,0,0,12">
               <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                   <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
@@ -110,97 +151,124 @@
               </StackPanel>
             </Border>
 
-            <!-- 字幕外观 -->
-            <Border Style="{StaticResource Card}">
+            <!-- 两页用 Hidden 保留相同的布局高度 -->
+            <Border Style="{StaticResource WorkbenchCard}" Padding="16,12,16,16">
               <StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                  <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
-                  <TextBlock Text="字幕外观" Style="{StaticResource SectionTitle}"/>
+                <Border Background="{StaticResource InputBg}" CornerRadius="10" Padding="3" Margin="0,0,0,8">
+                  <UniformGrid Columns="2">
+                    <RadioButton x:Name="SubtitleTab" Content="字幕外观" Style="{StaticResource AppearanceTab}" IsChecked="True"/>
+                    <RadioButton x:Name="WallpaperTab" Content="窗口背景" Style="{StaticResource AppearanceTab}"/>
+                  </UniformGrid>
+                </Border>
+                <Grid>
+                <StackPanel>
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsChecked, ElementName=SubtitleTab}" Value="False">
+                          <Setter Property="Visibility" Value="Hidden"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
+                  <ComboBox x:Name="FontCombo" SelectionChanged="FontCombo_Changed">
+                    <ComboBox.ItemTemplate>
+                      <DataTemplate>
+                        <TextBlock Text="{Binding}" FontFamily="{Binding}" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                      </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                  </ComboBox>
+
+                  <Grid Margin="0,12,0,0">
+                    <TextBlock Text="字号" VerticalAlignment="Center"/>
+                    <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <TextBlock x:Name="FontSizeText" Text="28" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                    </Border>
+                  </Grid>
+                  <Slider x:Name="FontSlider" Minimum="14" Maximum="64" Value="28" IsMoveToPointEnabled="True"
+                          ValueChanged="FontSlider_Changed" Margin="0,2,0,0"/>
+
+                  <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
+                    <Button x:Name="Sw0" Tag="#FFFFFF" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#FFFFFF"
+                            BorderThickness="0" Click="Color_Click" ToolTip="白色"/>
+                    <Button x:Name="Sw1" Tag="#FFEFC0" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#FFEFC0"
+                            BorderThickness="0" Click="Color_Click" ToolTip="暖米色"/>
+                    <Button x:Name="Sw2" Tag="#CFE3FF" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#CFE3FF"
+                            BorderThickness="0" Click="Color_Click" ToolTip="冰蓝"/>
+                    <Button x:Name="Sw3" Tag="#D8F7D8" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#D8F7D8"
+                            BorderThickness="0" Click="Color_Click" ToolTip="浅绿"/>
+                    <Button x:Name="Sw4" Tag="#FFD9E6" Width="28" Height="26" Padding="0" Background="#FFD9E6"
+                            BorderThickness="0" Click="Color_Click" ToolTip="樱粉"/>
+                    <CheckBox x:Name="OutlineCheck" Content="描边" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"
+                              Checked="Outline_Changed" Unchecked="Outline_Changed"/>
+                  </StackPanel>
+
+                  <Grid Margin="0,12,0,0">
+                    <TextBlock Text="背景不透明度" VerticalAlignment="Center"/>
+                    <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <TextBlock x:Name="OpacityText" Text="0.66" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                    </Border>
+                  </Grid>
+                  <Slider x:Name="OpacitySlider" Minimum="0" Maximum="1" Value="0.66" IsMoveToPointEnabled="True"
+                          ValueChanged="OpacitySlider_Changed" Margin="0,2,0,0"/>
+
+                  <Button x:Name="MoveButton" Content="移动字幕位置" Height="34" Margin="0,12,0,0" Click="MoveOverlay_Click"/>
                 </StackPanel>
-
-                <ComboBox x:Name="FontCombo" SelectionChanged="FontCombo_Changed">
-                  <ComboBox.ItemTemplate>
-                    <DataTemplate>
-                      <TextBlock Text="{Binding}" FontFamily="{Binding}" FontSize="15" TextTrimming="CharacterEllipsis"/>
-                    </DataTemplate>
-                  </ComboBox.ItemTemplate>
-                </ComboBox>
-
-                <Grid Margin="0,14,0,0">
-                  <TextBlock Text="字号" VerticalAlignment="Center"/>
-                  <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock x:Name="FontSizeText" Text="28" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                <StackPanel>
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsChecked, ElementName=WallpaperTab}" Value="False">
+                          <Setter Property="Visibility" Value="Hidden"/>
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
+                  <Border Background="{StaticResource InputBg}" CornerRadius="8" Padding="12" Margin="0,4,0,0">
+                    <DockPanel>
+                      <Border DockPanel.Dock="Left" Width="56" Height="44" CornerRadius="6" Margin="0,0,12,0" Background="{StaticResource AccentFill}">
+                        <Border CornerRadius="6">
+                          <Border.Background>
+                            <ImageBrush ImageSource="{Binding Source, ElementName=WallpaperImage}" Stretch="UniformToFill"/>
+                          </Border.Background>
+                        </Border>
+                      </Border>
+                      <StackPanel VerticalAlignment="Center">
+                        <TextBlock x:Name="WallpaperSummary" Text="默认深色背景" TextTrimming="CharacterEllipsis"
+                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                        <TextBlock Text="支持 JPG / PNG / BMP / GIF 动图" Style="{StaticResource Dim}" Margin="0,4,0,0"/>
+                      </StackPanel>
+                    </DockPanel>
                   </Border>
-                </Grid>
-                <Slider x:Name="FontSlider" Minimum="14" Maximum="64" Value="28" IsMoveToPointEnabled="True"
-                        ValueChanged="FontSlider_Changed" Margin="0,2,0,0"/>
+                  <Grid Margin="0,8,0,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="*"/>
+                      <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <Button x:Name="WallpaperPickButton" Grid.Column="0" Content="选择壁纸…" Height="34" Click="WallpaperPick_Click"/>
+                    <Button x:Name="WallpaperClearButton" Grid.Column="1" Content="移除" Width="72" Height="34" Margin="8,0,0,0"
+                            Click="WallpaperClear_Click" IsEnabled="False"/>
+                  </Grid>
 
-                <StackPanel Orientation="Horizontal" Margin="0,14,0,0">
-                  <Button x:Name="Sw0" Tag="#FFFFFF" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#FFFFFF"
-                          BorderThickness="0" Click="Color_Click" ToolTip="白色"/>
-                  <Button x:Name="Sw1" Tag="#FFEFC0" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#FFEFC0"
-                          BorderThickness="0" Click="Color_Click" ToolTip="暖米色"/>
-                  <Button x:Name="Sw2" Tag="#CFE3FF" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#CFE3FF"
-                          BorderThickness="0" Click="Color_Click" ToolTip="冰蓝"/>
-                  <Button x:Name="Sw3" Tag="#D8F7D8" Width="28" Height="26" Padding="0" Margin="0,0,8,0" Background="#D8F7D8"
-                          BorderThickness="0" Click="Color_Click" ToolTip="浅绿"/>
-                  <Button x:Name="Sw4" Tag="#FFD9E6" Width="28" Height="26" Padding="0" Background="#FFD9E6"
-                          BorderThickness="0" Click="Color_Click" ToolTip="樱粉"/>
-                  <CheckBox x:Name="OutlineCheck" Content="描边" FontSize="12" VerticalAlignment="Center" Margin="12,0,0,0"
-                            Checked="Outline_Changed" Unchecked="Outline_Changed"/>
+                  <Grid Margin="0,12,0,0">
+                    <TextBlock Text="虚化" VerticalAlignment="Center"/>
+                    <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <TextBlock x:Name="WallpaperBlurText" Text="18" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                    </Border>
+                  </Grid>
+                  <Slider x:Name="WallpaperBlurSlider" AutomationProperties.Name="壁纸虚化" Minimum="0" Maximum="48" Value="18" IsMoveToPointEnabled="True"
+                          ValueChanged="WallpaperBlur_Changed" Margin="0,2,0,0"/>
+
+                  <Grid Margin="0,12,0,0">
+                    <TextBlock Text="暗化" VerticalAlignment="Center"/>
+                    <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                      <TextBlock x:Name="WallpaperDimText" Text="35%" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
+                    </Border>
+                  </Grid>
+                  <Slider x:Name="WallpaperDimSlider" AutomationProperties.Name="壁纸暗化" Minimum="0" Maximum="100" Value="35" IsMoveToPointEnabled="True"
+                          ValueChanged="WallpaperDim_Changed" Margin="0,2,0,0"/>
                 </StackPanel>
-
-                <Grid Margin="0,14,0,0">
-                  <TextBlock Text="背景不透明度" VerticalAlignment="Center"/>
-                  <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock x:Name="OpacityText" Text="0.66" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
-                  </Border>
                 </Grid>
-                <Slider x:Name="OpacitySlider" Minimum="0" Maximum="1" Value="0.66" IsMoveToPointEnabled="True"
-                        ValueChanged="OpacitySlider_Changed" Margin="0,2,0,0"/>
-
-                <Button x:Name="MoveButton" Content="移动字幕位置" Height="34" Margin="0,14,0,0" Click="MoveOverlay_Click"/>
-              </StackPanel>
-            </Border>
-
-            <!-- 窗口背景 -->
-            <Border Style="{StaticResource Card}" Margin="0,12,0,0">
-              <StackPanel>
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
-                  <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
-                  <TextBlock Text="窗口背景" Style="{StaticResource SectionTitle}"/>
-                </StackPanel>
-
-                <TextBlock x:Name="WallpaperSummary" Text="未设置壁纸，使用默认深色背景" Style="{StaticResource Dim}"
-                           TextTrimming="CharacterEllipsis"/>
-                <Grid Margin="0,8,0,0">
-                  <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*"/>
-                    <ColumnDefinition Width="Auto"/>
-                  </Grid.ColumnDefinitions>
-                  <Button x:Name="WallpaperPickButton" Grid.Column="0" Content="选择壁纸…" Height="34" Click="WallpaperPick_Click"/>
-                  <Button x:Name="WallpaperClearButton" Grid.Column="1" Content="移除" Width="72" Height="34" Margin="8,0,0,0"
-                          Click="WallpaperClear_Click" IsEnabled="False"/>
-                </Grid>
-                <TextBlock Text="支持 JPG / PNG / BMP / GIF 动图" Style="{StaticResource Dim}" FontSize="11" Margin="0,8,0,0"/>
-
-                <Grid Margin="0,12,0,0">
-                  <TextBlock Text="虚化" VerticalAlignment="Center"/>
-                  <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock x:Name="WallpaperBlurText" Text="18" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
-                  </Border>
-                </Grid>
-                <Slider x:Name="WallpaperBlurSlider" Minimum="0" Maximum="48" Value="18" IsMoveToPointEnabled="True"
-                        ValueChanged="WallpaperBlur_Changed" Margin="0,2,0,0"/>
-
-                <Grid Margin="0,12,0,0">
-                  <TextBlock Text="暗化" VerticalAlignment="Center"/>
-                  <Border Style="{StaticResource Pill}" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock x:Name="WallpaperDimText" Text="35%" FontSize="12" Foreground="{StaticResource Accent}" FontWeight="SemiBold"/>
-                  </Border>
-                </Grid>
-                <Slider x:Name="WallpaperDimSlider" Minimum="0" Maximum="100" Value="35" IsMoveToPointEnabled="True"
-                        ValueChanged="WallpaperDim_Changed" Margin="0,2,0,0"/>
               </StackPanel>
             </Border>
           </StackPanel>
@@ -212,7 +280,7 @@
               <RowDefinition Height="*"/>
             </Grid.RowDefinitions>
             <!-- 翻译服务 -->
-            <Border Grid.Row="0" Style="{StaticResource Card}" Margin="0,0,0,12">
+            <Border Grid.Row="0" Style="{StaticResource WorkbenchCard}" Margin="0,0,0,12">
               <StackPanel>
                 <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
                   <Border Width="3" Height="14" CornerRadius="1.5" Background="{StaticResource Accent}" Margin="0,0,8,0"/>
@@ -245,7 +313,7 @@
             </Border>
 
             <!-- 术语表 -->
-            <Border Grid.Row="1" Style="{StaticResource Card}" Margin="0,0,0,12">
+            <Border Grid.Row="1" Style="{StaticResource WorkbenchCard}" Margin="0,0,0,12">
               <StackPanel>
                 <Grid>
                   <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
@@ -275,7 +343,7 @@
             </Border>
 
             <!-- 识别与译文 -->
-            <Border Grid.Row="2" Style="{StaticResource Card}">
+            <Border Grid.Row="2" Style="{StaticResource WorkbenchCard}">
               <Grid>
                 <Grid.RowDefinitions>
                   <RowDefinition Height="Auto"/>
@@ -306,7 +374,7 @@
                     <TextBlock x:Name="TargetText" TextWrapping="Wrap" MinHeight="42" FontSize="16" Foreground="#A9BCFF"/>
                   </StackPanel>
                   <TextBlock x:Name="ResultEmptyHint" Text="识别和译文会显示在这里"
-                             Foreground="{StaticResource TextFaint}" FontSize="12"
+                             Foreground="{StaticResource TextDim}" FontSize="12"
                              HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False">
                     <TextBlock.Style>
                       <Style TargetType="TextBlock">

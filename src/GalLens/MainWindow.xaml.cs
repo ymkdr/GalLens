@@ -524,16 +524,18 @@ public partial class MainWindow : Window
         if (_wallpaper?.HasImage == true)
         {
             var name = Path.GetFileName(_settings.WallpaperPath);
-            WallpaperSummary.Text = name + (_wallpaper.IsAnimated ? " · GIF 动图" : " · 静态图片");
+            WallpaperSummary.Text = (_wallpaper.IsAnimated ? "GIF 动图 · " : "静态图片 · ") + name;
         }
         else if (!hasPath)
         {
-            WallpaperSummary.Text = "未设置壁纸，使用默认深色背景";
+            WallpaperSummary.Text = "默认深色背景";
         }
         else
         {
             WallpaperSummary.Text = _wallpaper?.Error ?? "壁纸不可用";
         }
+        WallpaperBackdrop.Visibility = _wallpaper?.HasImage == true ? Visibility.Visible : Visibility.Collapsed;
+        WallpaperPickButton.Content = hasPath ? "更换壁纸…" : "选择壁纸…";
         WallpaperClearButton.IsEnabled = hasPath;
     }
 
